@@ -1,8 +1,8 @@
 #!/bin/env bash
 
 # change these to your place
-latitude="24.2510087"
-longitude="89.9169233"
+latitude=${latitude:-"24.2510087"}
+longitude=${longitude:-"89.9169233"}
 
 missing=""
 
@@ -19,12 +19,20 @@ if [ -n "$missing" ]; then
 fi
 
 
-year=$(date '+%Y')
-month=$(date '+%m' | sed 's/^0//')
-day=$(date '+%d' | sed 's/^0//')
-month_name=$(date '+%B')
+year=${year:-$(date '+%Y')}
+month=${month:-$(date '+%-m')}
+day=${day:-$(date '+%-d')}
 
-res_file="$HOME/.cache/salah_time_$(date '+%B_%Y').json"
+month_name=$(date -d "$year-$month-01" '+%B')
+
+res_file="$HOME/.cache/salah_time_${month_name}_${year}.json"
+
+# year=$(date '+%Y')
+# month=$(date '+%m' | sed 's/^0//')
+# day=$(date '+%d' | sed 's/^0//')
+# month_name=$(date '+%B')
+#
+# res_file="$HOME/.cache/salah_time_$(date '+%B_%Y').json"
 
 # using hanafi
 api_url="https://api.aladhan.com/v1/calendar/$year/$month?method=1&school=1&latitude=$latitude&longitude=$longitude"
@@ -55,6 +63,11 @@ if [ ! -s "$res_file" ]; then
 fi
 
 idx=$(($day - 1))
+
+echo
+echo "$(date '+%r') $day-$month-$year"
+echo
+
 
 cat "$res_file" |
     jq ".data[$idx].timings" |
